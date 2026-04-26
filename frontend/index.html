@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edge AI Traffic Control — AMD Slingshot</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🚦</span>
+      <div>
+        <h1>Edge AI Traffic Control</h1>
+        <p class="subtitle">AMD Slingshot Hackathon · Offline Edge Inference</p>
+      </div>
+    </div>
+    <div class="status-pill" id="connectionStatus">● Connecting…</div>
+  </header>
+
+  <!-- ── Ambulance Alert Banner ─────────────────────────────────────────── -->
+  <div class="alert-banner hidden" id="ambulanceAlert">
+    <span class="alert-icon">🚨</span>
+    <span id="alertText">AMBULANCE DETECTED — Emergency Lane Cleared</span>
+    <span class="alert-icon">🚨</span>
+  </div>
+
+  <!-- ── Main Grid ──────────────────────────────────────────────────────── -->
+  <main class="grid-layout">
+
+    <!-- Live Video Feed -->
+    <section class="video-section card">
+      <h2 class="section-title">📷 Live Camera Feed</h2>
+      <div class="video-wrapper">
+        <img
+          id="videoFeed"
+          src="http://localhost:8000/video-feed"
+          alt="Live traffic feed"
+          onerror="this.src='placeholder.svg'"
+        />
+      </div>
+    </section>
+
+    <!-- Signal Status Panel -->
+    <section class="signal-section card">
+      <h2 class="section-title">🟢 Signal Status</h2>
+
+      <div class="signal-display" id="signalDisplay">
+        <div class="active-lane-badge" id="activeLaneBadge">Lane — </div>
+        <div class="countdown-ring">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="52"
+              stroke-dasharray="327"
+              stroke-dashoffset="0"/>
+          </svg>
+          <div class="countdown-text">
+            <span id="countdownSeconds">--</span>
+            <small>seconds</small>
+          </div>
+        </div>
+        <div class="signal-label" id="signalLabel">Waiting for data…</div>
+      </div>
+
+      <!-- Per-lane traffic lights -->
+      <div class="mini-lights">
+        <div class="mini-light-item" id="mini-0">
+          <div class="traffic-light">
+            <div class="bulb red-b"></div>
+            <div class="bulb amber-b"></div>
+            <div class="bulb green-b"></div>
+          </div>
+          <span>L1</span>
+        </div>
+        <div class="mini-light-item" id="mini-1">
+          <div class="traffic-light">
+            <div class="bulb red-b"></div>
+            <div class="bulb amber-b"></div>
+            <div class="bulb green-b"></div>
+          </div>
+          <span>L2</span>
+        </div>
+        <div class="mini-light-item" id="mini-2">
+          <div class="traffic-light">
+            <div class="bulb red-b"></div>
+            <div class="bulb amber-b"></div>
+            <div class="bulb green-b"></div>
+          </div>
+          <span>L3</span>
+        </div>
+        <div class="mini-light-item" id="mini-3">
+          <div class="traffic-light">
+            <div class="bulb red-b"></div>
+            <div class="bulb amber-b"></div>
+            <div class="bulb green-b"></div>
+          </div>
+          <span>L4</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lane Cards -->
+    <section class="lanes-section">
+      <h2 class="section-title">🚗 Lane-wise Traffic</h2>
+      <div class="lane-grid">
+        <div class="lane-card" id="lane-card-0">
+          <div class="lane-header">
+            <span class="lane-name">Lane 1</span>
+            <span class="congestion-badge" id="cong-0">LOW</span>
+          </div>
+          <div class="vehicle-count" id="count-0">0</div>
+          <div class="vehicle-label">vehicles</div>
+          <div class="bar-wrapper"><div class="bar" id="bar-0"></div></div>
+          <div class="green-time-label">Green time: <span id="gt-0">10</span>s</div>
+        </div>
+
+        <div class="lane-card" id="lane-card-1">
+          <div class="lane-header">
+            <span class="lane-name">Lane 2</span>
+            <span class="congestion-badge" id="cong-1">LOW</span>
+          </div>
+          <div class="vehicle-count" id="count-1">0</div>
+          <div class="vehicle-label">vehicles</div>
+          <div class="bar-wrapper"><div class="bar" id="bar-1"></div></div>
+          <div class="green-time-label">Green time: <span id="gt-1">10</span>s</div>
+        </div>
+
+        <div class="lane-card" id="lane-card-2">
+          <div class="lane-header">
+            <span class="lane-name">Lane 3</span>
+            <span class="congestion-badge" id="cong-2">LOW</span>
+          </div>
+          <div class="vehicle-count" id="count-2">0</div>
+          <div class="vehicle-label">vehicles</div>
+          <div class="bar-wrapper"><div class="bar" id="bar-2"></div></div>
+          <div class="green-time-label">Green time: <span id="gt-2">10</span>s</div>
+        </div>
+
+        <div class="lane-card" id="lane-card-3">
+          <div class="lane-header">
+            <span class="lane-name">Lane 4</span>
+            <span class="congestion-badge" id="cong-3">LOW</span>
+          </div>
+          <div class="vehicle-count" id="count-3">0</div>
+          <div class="vehicle-label">vehicles</div>
+          <div class="bar-wrapper"><div class="bar" id="bar-3"></div></div>
+          <div class="green-time-label">Green time: <span id="gt-3">10</span>s</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Footer -->
+    <section class="stats-bar card">
+      <div class="stat">
+        <span class="stat-value" id="totalVehicles">0</span>
+        <span class="stat-label">Total Vehicles</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value" id="maxLane">—</span>
+        <span class="stat-label">Busiest Lane</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value" id="emergencyStatus">None</span>
+        <span class="stat-label">Emergency</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value" id="refreshRate">2s</span>
+        <span class="stat-label">Refresh Rate</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Edge AI Smart Traffic System · Built for AMD Slingshot Hackathon · Fully Offline
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

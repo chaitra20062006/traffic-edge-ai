@@ -1,0 +1,13 @@
+# Dataset configuration for ambulance detection
+# YOLOv8 format
+
+path: dataset          # root dataset directory (relative to training script)
+train: images/train    # training images
+val:   images/val      # validation images
+
+# Number of classes
+nc: 1
+
+# Class names
+names:
+  0: ambulance

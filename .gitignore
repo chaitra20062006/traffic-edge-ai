@@ -1,0 +1,6 @@
+models/yolov8*.pt
+runs/
+__pycache__/
+dataset/images/
+dataset/labels/
+*.mp4

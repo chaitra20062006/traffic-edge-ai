@@ -1,0 +1,10 @@
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+ultralytics==8.1.0
+opencv-python==4.9.0.80
+numpy==1.26.4
+python-multipart==0.0.9
+
+# Optional: for siren detection
+librosa==0.10.1
+sounddevice==0.4.6

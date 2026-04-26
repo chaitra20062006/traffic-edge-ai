@@ -1,0 +1,410 @@
+/* ── Reset & Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:      #0a0a0f;
+  --bg-card:      rgba(18, 18, 28, 0.85);
+  --bg-card-alt:  rgba(25, 25, 40, 0.9);
+  --border:       rgba(255,255,255,0.07);
+  --glow:         rgba(255, 60, 0, 0.25);
+
+  --accent:       #ff3c00;   /* AMD-style red-orange */
+  --accent-dim:   #cc2f00;
+  --green:        #00e676;
+  --amber:        #ffab00;
+  --red:          #ff1744;
+  --blue:         #40c4ff;
+  --purple:       #b388ff;
+
+  --text-primary: #f0f0f5;
+  --text-muted:   #7a7a9a;
+  --text-dim:     #4a4a6a;
+
+  --font: 'Inter', system-ui, sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+body {
+  background: var(--bg-deep);
+  font-family: var(--font);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle animated background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,60,0,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,60,0,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Topbar ───────────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+  background: rgba(10,10,15,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-icon { font-size: 2.2rem; }
+.brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; }
+.brand .subtitle { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: all 0.4s;
+}
+.status-pill.online  { color: var(--green);  border-color: var(--green); background: rgba(0,230,118,0.1); }
+.status-pill.offline { color: var(--red);    border-color: var(--red);   background: rgba(255,23,68,0.1); }
+
+/* ── Ambulance Alert Banner ───────────────────────────────────────────────── */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(90deg, #ff1744, #ff6f00, #ff1744);
+  background-size: 200% 100%;
+  animation: alertSlide 1.5s linear infinite, bannerPulse 0.6s ease-in-out infinite alternate;
+  padding: 14px 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff;
+  position: relative;
+  z-index: 90;
+}
+.alert-banner.hidden { display: none; }
+.alert-icon { font-size: 1.4rem; }
+
+@keyframes alertSlide {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+@keyframes bannerPulse {
+  from { opacity: 0.9; }
+  to   { opacity: 1; }
+}
+
+/* ── Layout Grid ─────────────────────────────────────────────────────────── */
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: auto auto auto;
+  gap: 20px;
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.video-section  { grid-column: 1; grid-row: 1; }
+.signal-section { grid-column: 2; grid-row: 1; }
+.lanes-section  { grid-column: 1 / 3; grid-row: 2; }
+.stats-bar      { grid-column: 1 / 3; grid-row: 3; }
+
+/* ── Card Base ───────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  transition: box-shadow 0.3s;
+}
+.card:hover { box-shadow: 0 8px 40px rgba(255,60,0,0.08); }
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* ── Video ───────────────────────────────────────────────────────────────── */
+.video-wrapper {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Signal Panel ────────────────────────────────────────────────────────── */
+.signal-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.active-lane-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 18px;
+  border-radius: 50px;
+  letter-spacing: 0.5px;
+}
+
+/* Countdown ring */
+.countdown-ring {
+  position: relative;
+  width: 130px;
+  height: 130px;
+}
+.ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg {
+  fill: none;
+  stroke: rgba(255,255,255,0.06);
+  stroke-width: 10;
+}
+.ring-progress {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke 0.4s;
+}
+.ring-progress.emergency { stroke: var(--red); }
+
+.countdown-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.countdown-text span {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.countdown-text small { font-size: 0.65rem; color: var(--text-muted); }
+
+.signal-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ── Mini Traffic Lights ─────────────────────────────────────────────────── */
+.mini-lights {
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.mini-light-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.traffic-light {
+  background: #1a1a2e;
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.bulb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  opacity: 0.15;
+  transition: opacity 0.4s, box-shadow 0.4s;
+}
+.red-b   { background: var(--red); }
+.amber-b { background: var(--amber); }
+.green-b { background: var(--green); }
+
+/* Active states */
+.mini-light-item.is-green .green-b { opacity: 1; box-shadow: 0 0 12px var(--green); }
+.mini-light-item.is-red   .red-b   { opacity: 1; box-shadow: 0 0 12px var(--red); }
+.mini-light-item.is-emergency .red-b { opacity: 1; box-shadow: 0 0 20px var(--red); animation: blink 0.5s infinite; }
+.mini-light-item.is-emergency .green-b { opacity: 1; box-shadow: 0 0 12px var(--green); }
+
+@keyframes blink { 50% { opacity: 0.3; } }
+
+/* ── Lane Cards ──────────────────────────────────────────────────────────── */
+.lane-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.lane-card {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+.lane-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--text-dim);
+  transition: background 0.4s;
+}
+.lane-card.is-green {
+  border-color: rgba(0,230,118,0.3);
+  box-shadow: 0 0 24px rgba(0,230,118,0.12);
+}
+.lane-card.is-green::before { background: var(--green); }
+.lane-card.is-emergency {
+  border-color: rgba(255,23,68,0.4);
+  box-shadow: 0 0 30px rgba(255,23,68,0.2);
+  animation: cardPulse 0.8s infinite alternate;
+}
+.lane-card.is-emergency::before { background: var(--red); }
+
+@keyframes cardPulse {
+  from { box-shadow: 0 0 20px rgba(255,23,68,0.15); }
+  to   { box-shadow: 0 0 40px rgba(255,23,68,0.35); }
+}
+
+.lane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.lane-name { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; }
+
+.congestion-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 50px;
+  letter-spacing: 0.5px;
+  background: rgba(122,122,154,0.15);
+  color: var(--text-muted);
+}
+.congestion-badge.LOW    { background: rgba(0,230,118,0.15); color: var(--green); }
+.congestion-badge.MEDIUM { background: rgba(255,171,0,0.15);  color: var(--amber); }
+.congestion-badge.HIGH   { background: rgba(255,23,68,0.15);  color: var(--red); }
+
+.vehicle-count {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  transition: all 0.3s;
+}
+.vehicle-label { font-size: 0.68rem; color: var(--text-dim); margin-top: 2px; margin-bottom: 14px; }
+
+/* Progress bar */
+.bar-wrapper {
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.bar {
+  height: 100%;
+  border-radius: 4px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--amber));
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+.green-time-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.green-time-label span {
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* ── Stats Footer Bar ────────────────────────────────────────────────────── */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 18px 28px;
+}
+.stat { text-align: center; }
+.stat-value {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+}
+.stat-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+.stat-divider { width: 1px; height: 40px; background: var(--border); }
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .grid-layout { grid-template-columns: 1fr; }
+  .signal-section { grid-column: 1; }
+  .lanes-section  { grid-column: 1; }
+  .stats-bar      { grid-column: 1; }
+  .lane-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .lane-grid { grid-template-columns: 1fr; }
+  .stats-bar { flex-wrap: wrap; gap: 14px; }
+  .stat-divider { display: none; }
+}
